@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated kotlinx-serialization to 1.13.0
 - Updated kotlinx-io to 0.9.3
 - Updated kermit to 2.2.1
+- Updated kotlinx-datetime to 0.9.0. Apps that use this library get kotlinx-datetime 0.9.0 with it. No change to this
+  library's API, and code already compiled against 0.8.0 keeps working, but when an app recompiles:
+  - APIs that were deprecation warnings in 0.8.0 are now compile errors: `kotlinx.datetime.Instant` and
+    `kotlinx.datetime.Clock` (use `kotlin.time.Instant` / `kotlin.time.Clock`), `monthNumber` and `dayOfMonth` (use
+    `month.number` and `day`), and `String.toLocalDate()` / `toLocalDateTime()` / `toLocalTime()` / `toInstant()` (use
+    `LocalDate.parse()` and so on).
+  - `TimeZone.currentSystemDefault()`, `TimeZone.of()` and `LocalDateTime.toInstant(timeZone)` are now deprecated
+    (warnings).
+  - `TimeZone.toString()` no longer returns only the id; use `TimeZone.id` when storing or sending a time zone.
+  - See the [kotlinx-datetime 0.9.0 release notes](https://github.com/Kotlin/kotlinx-datetime/releases/tag/v0.9.0).
 
 ## [11.0.0] - 2026-10-08
 
