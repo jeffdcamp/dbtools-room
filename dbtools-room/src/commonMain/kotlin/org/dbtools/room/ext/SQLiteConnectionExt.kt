@@ -7,13 +7,13 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteStatement
 import androidx.sqlite.execSQL
 import co.touchlab.kermit.Logger
+import kotlin.time.TimeSource.Monotonic.markNow
 import okio.FileSystem
 import okio.Path
 import org.dbtools.room.DatabaseViewQuery
 import org.dbtools.room.data.AttachedDatabaseInfo
 import org.dbtools.room.data.DatabaseColumnInfo
 import org.dbtools.room.data.DatabaseTableInfo
-import kotlin.time.TimeSource.Monotonic.markNow
 
 /**
  * Preform a PRAGMA check on the database and optionally check a table for existing data.
@@ -331,7 +331,7 @@ suspend fun SQLiteConnection.applySqlFile(fileSystem: FileSystem, sqlPath: Path)
         Logger.e { "Failed to apply sql file. File: [$sqlPath] does NOT exist" }
         return false
     }
-    
+
     return runInTransaction {
         fileSystem.parseAndExecuteSqlStatements(sqlPath) { statement ->
             this.execSQL(statement)
@@ -433,7 +433,7 @@ fun SQLiteConnection.isIntegrityOk(): Boolean {
         }
     }
 
-    return when(resultText) {
+    return when (resultText) {
         null -> {
             Logger.w { "Query: [PRAGMA integrity_check] FAILED (returned NO data)" }
             false

@@ -11,10 +11,10 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
-import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlinx.coroutines.test.runTest
 
 /**
  * Runs the [Transactor] forms of the schema extensions, which are maintained separately from the [SQLiteConnection]
@@ -80,7 +80,7 @@ class TransactorSchemaExtTest {
 
         override suspend fun <R> withTransaction(
             type: Transactor.SQLiteTransactionType,
-            block: suspend TransactionScope<R>.() -> R,
+            block: suspend TransactionScope<R>.() -> R
         ): R = error("Transactions are not used by these tests")
 
         override suspend fun inTransaction(): Boolean = false

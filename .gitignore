@@ -25,3 +25,5 @@ target/
 build/
 local.properties
 .kotlin/
+# downloaded by ./gradlew downloadEditorConfig (runs before every ktlint task)
+/.editorconfig

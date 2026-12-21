@@ -82,13 +82,13 @@ fun SQLiteConnection.mergeDatabase(
                 endTransaction()
                 true
             }.getOrElse { e ->
-                Logger.e(e) { "Failed to merge database tables (inner) (sourceDatabaseFile: [${otherDatabasePath}]" }
+                Logger.e(e) { "Failed to merge database tables (inner) (sourceDatabaseFile: [$otherDatabasePath]" }
                 rollbackTransaction()
                 onFailBlock?.invoke(e.asException(), this)
                 false
             }
         }.getOrElse { e ->
-            Logger.e(e) { "Failed to merge database tables (outer) (sourceDatabaseFile: [${otherDatabasePath}]" }
+            Logger.e(e) { "Failed to merge database tables (outer) (sourceDatabaseFile: [$otherDatabasePath]" }
             onFailBlock?.invoke(e.asException(), this)
             false
         }
@@ -149,12 +149,12 @@ suspend fun Transactor.mergeDatabase(
                 }
                 true
             }.getOrElse { e ->
-                Logger.e(e) { "Failed to merge database tables (inner) (sourceDatabaseFile: [${otherDatabasePath}]" }
+                Logger.e(e) { "Failed to merge database tables (inner) (sourceDatabaseFile: [$otherDatabasePath]" }
                 onFailBlock?.invoke(e.asException(), this)
                 false
             }
         }.getOrElse { e ->
-            Logger.e(e) { "Failed to merge database tables (outer) (sourceDatabaseFile: [${otherDatabasePath}]" }
+            Logger.e(e) { "Failed to merge database tables (outer) (sourceDatabaseFile: [$otherDatabasePath]" }
             onFailBlock?.invoke(e.asException(), this)
             false
         }

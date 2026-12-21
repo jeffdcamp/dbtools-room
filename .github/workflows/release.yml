@@ -30,6 +30,9 @@ jobs:
       - name: Runs all checks (Test, Detekt, etc.)
         run: ./gradlew check
 
+      - name: Ktlint (all modules + root *.gradle.kts; rules in .editorconfig, which ktlint tasks download)
+        run: ./gradlew ktlintCheck
+
       - name: Deploy
         env:
           MAVEN_CENTRAL_TOKEN: ${{ secrets.MAVEN_CENTRAL_TOKEN }}
@@ -51,3 +54,4 @@ jobs:
             **/build/test-results/**/TEST-*.xml
             library/build/reports/*.html
             */build/reports/detekt/*.html
+            **/build/reports/ktlint/**/*.txt

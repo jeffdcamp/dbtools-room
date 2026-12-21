@@ -7,13 +7,13 @@ import androidx.room3.executeSQL
 import androidx.room3.immediateTransaction
 import androidx.sqlite.SQLiteStatement
 import co.touchlab.kermit.Logger
+import kotlin.time.TimeSource.Monotonic.markNow
 import okio.FileSystem
 import okio.Path
 import org.dbtools.room.DatabaseViewQuery
 import org.dbtools.room.data.AttachedDatabaseInfo
 import org.dbtools.room.data.DatabaseColumnInfo
 import org.dbtools.room.data.DatabaseTableInfo
-import kotlin.time.TimeSource.Monotonic.markNow
 
 /**
  * Preform a PRAGMA check on the database and optionally check a table for existing data.
@@ -403,7 +403,7 @@ suspend fun Transactor.isIntegrityOk(): Boolean {
         }
     }
 
-    return when(resultText) {
+    return when (resultText) {
         null -> {
             Logger.w { "Query: [PRAGMA integrity_check] FAILED (returned NO data)" }
             false

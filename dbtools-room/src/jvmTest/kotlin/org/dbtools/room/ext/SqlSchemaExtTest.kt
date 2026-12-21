@@ -14,11 +14,11 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
-import org.dbtools.room.data.DatabaseColumnInfo
-import org.dbtools.room.data.DatabaseTableType
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import org.dbtools.room.data.DatabaseColumnInfo
+import org.dbtools.room.data.DatabaseTableType
 
 /**
  * Exercises the schema extensions against a real (in-memory) SQLite database.
@@ -110,7 +110,7 @@ class SqlSchemaExtTest {
         assertThat(columns).containsExactly(
             DatabaseColumnInfo(name = "id", type = "INTEGER", notNull = false, defaultValue = null, primaryKeyPosition = 1),
             DatabaseColumnInfo(name = "title", type = "TEXT", notNull = true, defaultValue = "'untitled'", primaryKeyPosition = 0),
-            DatabaseColumnInfo(name = "version", type = "INTEGER", notNull = false, defaultValue = null, primaryKeyPosition = 0),
+            DatabaseColumnInfo(name = "version", type = "INTEGER", notNull = false, defaultValue = null, primaryKeyPosition = 0)
         )
         assertThat(columns.first().isPrimaryKey).isTrue()
     }

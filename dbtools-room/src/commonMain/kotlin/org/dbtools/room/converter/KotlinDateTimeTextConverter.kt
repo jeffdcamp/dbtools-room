@@ -1,10 +1,10 @@
 package org.dbtools.room.converter
 
 import androidx.room3.ColumnTypeConverter
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlin.time.Instant
 
 object KotlinDateTimeTextConverter {
     @ColumnTypeConverter

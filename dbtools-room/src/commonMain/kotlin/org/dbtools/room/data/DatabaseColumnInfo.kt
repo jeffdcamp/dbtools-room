@@ -14,7 +14,7 @@ data class DatabaseColumnInfo(
     val type: String,
     val notNull: Boolean,
     val defaultValue: String?,
-    val primaryKeyPosition: Int,
+    val primaryKeyPosition: Int
 ) {
     /** true if this column is part of the primary key */
     val isPrimaryKey: Boolean get() = primaryKeyPosition > 0

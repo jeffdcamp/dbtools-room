@@ -47,4 +47,3 @@ fun SQLiteDriver.validateDatabase(fileName: String, tag: String = "", tableDataC
 
     return success
 }
-

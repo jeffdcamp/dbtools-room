@@ -33,7 +33,7 @@ private val SHADOW_TABLE_SUFFIXES = mapOf(
     "fts4" to setOf("content", "segments", "segdir", "docsize", "stat"),
     "fts5" to setOf("data", "idx", "content", "docsize", "config"),
     "rtree" to setOf("node", "parent", "rowid"),
-    "rtree_i32" to setOf("node", "parent", "rowid"),
+    "rtree_i32" to setOf("node", "parent", "rowid")
 )
 
 private val VIRTUAL_TABLE_MODULE_REGEX = Regex("""^\s*CREATE\s+VIRTUAL\s+TABLE\b[\s\S]*?\bUSING\s+(\w+)""", RegexOption.IGNORE_CASE)
@@ -116,7 +116,7 @@ internal fun SQLiteStatement.readColumnInfoRows(): List<DatabaseColumnInfo> = bu
                 type = getText(1),
                 notNull = getBoolean(2),
                 defaultValue = getTextOrNull(3),
-                primaryKeyPosition = getInt(4),
+                primaryKeyPosition = getInt(4)
             )
         )
     }

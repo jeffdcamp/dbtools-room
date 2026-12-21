@@ -1,9 +1,9 @@
 package org.dbtools.room.database
 
 import androidx.room3.RoomDatabase
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlinx.atomicfu.locks.ReentrantLock
 import kotlinx.atomicfu.locks.withLock
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /**
  * DatabaseProvider is an abstract class that provides a way to manage a RoomDatabase instance.

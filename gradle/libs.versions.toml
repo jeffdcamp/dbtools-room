@@ -1,25 +1,27 @@
 [versions]
-agp = "9.4.1" # only use the latest supported by KMP (https://kotlinlang.org/docs/multiplatform-compatibility-guide.html)
-kotlin = "2.4.21"
+agp = "9.5.3" # only use the latest supported by KMP (https://kotlinlang.org/docs/multiplatform-compatibility-guide.html)
+kotlin = "2.5.0"
 kotlinxAtomicfu = "0.33.0"
 kotlinxCoroutines = "1.11.0"
-kotlinxSerialization = "1.11.0"
+kotlinxSerialization = "1.13.0"
 kotlinxDateTime = "0.8.0"
-kotlinxIo = "0.9.1"
+kotlinxIo = "0.9.3"
 
 android-compileSdk = "37"
 android-minSdk = "26"
 
 assertk = "0.28.1"
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 downloadPlugin = "5.7.0"
-kermit = "2.2.0"
+kermit = "2.2.1"
 kover = "0.9.11"
+ktlint = "15.0.1"
+ktlintEngine = "2.0.0"
 vanniktechPlugin = "0.37.0"
 okio = "3.18.2"
 room = "3.0.3"
 sqlite = "2.7.1"
-versionsPlugin = "0.65.0"
+versionsPlugin = "0.67.0"
 
 [plugins]
 android-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
@@ -28,6 +30,7 @@ download = { id = "de.undercouch.download", version.ref = "downloadPlugin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 vanniktechPublishing = { id = "com.vanniktech.maven.publish", version.ref = "vanniktechPlugin" }
 versions = { id = "io.github.ben-manes.versions", version.ref = "versionsPlugin" }
 

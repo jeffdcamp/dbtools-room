@@ -3,9 +3,9 @@ package org.dbtools.room.ext
 import assertk.assertThat
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
+import kotlin.test.Test
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
-import kotlin.test.Test
 
 class OkioFilesystemExtTest {
 

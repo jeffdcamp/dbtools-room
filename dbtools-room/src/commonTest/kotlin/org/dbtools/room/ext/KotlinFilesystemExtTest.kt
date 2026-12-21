@@ -3,14 +3,14 @@ package org.dbtools.room.ext
 import assertk.assertThat
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.files.SystemTemporaryDirectory
 import kotlinx.io.writeString
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
 
 class KotlinFilesystemExtTest {
 

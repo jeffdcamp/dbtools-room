@@ -12,27 +12,27 @@ import kotlinx.atomicfu.locks.withLock
  * @param <T> The type of the RoomDatabase managed by this repository
  *
  * ```
-     * data class LanguageCode(val value: Value)
-     *
-     * class BookDatabaseRepository: RoomDatabaseRepository<LanguageCode, BookDatabase>(context) {
-     *
-     *   override fun getDatabaseFilename(key: LanguageCode): String? {
-     *       val databasePath: Path = getBookDatabasePath(key)
-     *       return if (fileSystem.exists(databasePath)) databasePath.toString() else null
-     *   }
-     *
-     *   override fun createDatabase(filename: String): BookDatabase {
-     *       return Room.databaseBuilder<BookDatabase>(filename)
-     *           .setDriver(BundledSQLiteDriver())
-     *           .build()
-     *   }
-     *
-     *   override fun deleteDatabase(filename: String) {
-     *       FileSystem.SYSTEM.deleteDatabaseFiles(filename.toPath())
-     *   }
-     *
-     *   override fun keyToString(key: LanguageCode): String = key.value
-     * }
+ * data class LanguageCode(val value: Value)
+ *
+ * class BookDatabaseRepository: RoomDatabaseRepository<LanguageCode, BookDatabase>(context) {
+ *
+ *   override fun getDatabaseFilename(key: LanguageCode): String? {
+ *       val databasePath: Path = getBookDatabasePath(key)
+ *       return if (fileSystem.exists(databasePath)) databasePath.toString() else null
+ *   }
+ *
+ *   override fun createDatabase(filename: String): BookDatabase {
+ *       return Room.databaseBuilder<BookDatabase>(filename)
+ *           .setDriver(BundledSQLiteDriver())
+ *           .build()
+ *   }
+ *
+ *   override fun deleteDatabase(filename: String) {
+ *       FileSystem.SYSTEM.deleteDatabaseFiles(filename.toPath())
+ *   }
+ *
+ *   override fun keyToString(key: LanguageCode): String = key.value
+ * }
  * ```
  *
  * // Regular use
@@ -40,7 +40,7 @@ import kotlinx.atomicfu.locks.withLock
  * bookDatabase?.getAuthorDao()?.findNameById(123)
  *
  */
-abstract class RoomDatabaseRepository<K, out T: RoomDatabase> {
+abstract class RoomDatabaseRepository<K, out T : RoomDatabase> {
     private val lock = ReentrantLock()
 
     private val databaseList = mutableMapOf<String, RoomDatabaseRepositoryItem<T>>()
@@ -134,7 +134,6 @@ abstract class RoomDatabaseRepository<K, out T: RoomDatabase> {
                 if (deleteFile) {
                     deleteDatabase(databaseRepositoryItem.filename)
                 }
-
             }
         }.onFailure { e ->
             Logger.e(e) { "Failed to close database - key: [$key]" }
@@ -153,7 +152,7 @@ abstract class RoomDatabaseRepository<K, out T: RoomDatabase> {
     }
 }
 
-internal data class RoomDatabaseRepositoryItem<T: RoomDatabase>(
+internal data class RoomDatabaseRepositoryItem<T : RoomDatabase>(
     val database: T,
     val filename: String
 )

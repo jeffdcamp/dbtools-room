@@ -11,5 +11,5 @@ package org.dbtools.room.data
 data class DatabaseTableInfo(
     val name: String,
     val type: DatabaseTableType,
-    val sql: String?,
+    val sql: String?
 )

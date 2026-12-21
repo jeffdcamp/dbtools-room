@@ -2,8 +2,8 @@
 
 import de.undercouch.gradle.tasks.download.Download
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.konan.target.HostManager
 
 plugins {
@@ -58,7 +58,7 @@ kotlin {
     val appleTargets = listOf(
         iosArm64(),
         iosSimulatorArm64(),
-        macosArm64(),
+        macosArm64()
     )
     // Klibs cross-compile on any host (used for maven publishing), but linking an Apple framework
     // binary requires a macOS host. Only declare the frameworks on Mac so Linux CI can still
@@ -77,7 +77,7 @@ kotlin {
     sourceSets {
         val commonMain by getting {
             dependencies {
-                //put your multiplatform dependencies here
+                // put your multiplatform dependencies here
                 implementation(libs.kotlin.coroutines.core)
                 implementation(libs.kotlin.serialization.json)
                 implementation(libs.kotlin.datetime)
@@ -111,7 +111,7 @@ kotlin {
 tasks.register<Download>("downloadDetektConfig") {
     download {
         onlyIf { !file("$projectDir/build/config/detektConfig.yml").exists() }
-        src("https://mobile-cdn.churchofjesuschrist.org/android/build/detekt/v2/detektConfig-latest.yml")
+        src("https://mobile-cdn.churchofjesuschrist.org/android/build/detekt/v3/detektConfig-latest.yml")
         dest("$projectDir/build/config/detektConfig.yml")
     }
 }
@@ -136,6 +136,18 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
     }
 }
 
+// ./gradlew detektAll — all non-test code, with and without type resolution
+// (type-resolved detekt only exists for the android and jvm compilations; native/apple source sets get the plain `detekt`)
+tasks.register("detektAll") {
+    group = "verification"
+    description = "Run detekt on all non-test code, with and without type resolution"
+    dependsOn(
+        "detekt",
+        "detektMainAndroid", // commonMain + androidMain
+        "detektMainJvm" // commonMain + jvmMain
+    )
+}
+
 // ./gradlew koverHtmlReport
 // ./gradlew koverVerify
 kover {
@@ -158,7 +170,7 @@ mavenPublishing {
         com.vanniktech.maven.publish.KotlinMultiplatform(
             javadocJar = com.vanniktech.maven.publish.JavadocJar.Empty(),
             sourcesJar = true,
-            androidVariantsToPublish = listOf("release"),
+            androidVariantsToPublish = listOf("release")
         )
     )
 }

@@ -8,7 +8,10 @@ Run from this directory (the one containing `gradlew`):
 
 ```bash
 ./gradlew build                                   # Assemble all targets and run checks
+./gradlew checkAll                                # Run before a PR / commit: detektAll + check (tests, ABI, kover, ktlint), like CI
 ./gradlew detekt                                  # Static analysis (fails on any finding)
+./gradlew detektAll                               # detekt plus type-resolved detekt (detektMainAndroid, detektMainJvm)
+./gradlew ktlintCheck                             # Kotlin code style check (ktlintFormat to auto-fix)
 ./gradlew allTests                                # All unit tests (JVM, Android host, native) with aggregated report
 ./gradlew checkKotlinAbi                          # Fail if the public API differs from the committed dump in dbtools-room/api/
 ./gradlew updateKotlinAbi                         # Regenerate dbtools-room/api/ after an intentional API change
@@ -22,8 +25,9 @@ Run a single test class: `./gradlew jvmTest --tests "org.dbtools.room.ext.SqlSch
 
 - ABI validation (Kotlin Gradle plugin `abiValidation()`) runs as part of `check`. Commit `dbtools-room/api/` changes with the code that causes them. A removed or changed signature (including adding a parameter, even with a default value) breaks already-compiled callers, so it needs a major version bump or a hidden `@Deprecated` overload that keeps the old signature.
 - The detekt config is downloaded at build time into `dbtools-room/build/config/detektConfig.yml`; `allRules = true`, so every finding fails the build.
+- ktlint rules are in `.editorconfig`, which is not in git: ktlint tasks download it from the CDN to the project root (`downloadEditorConfig`); delete the file to pick up a newer version. ktlint is a style gate too (no trailing commas, sorted imports); `./gradlew ktlintFormat` fixes most findings.
 - iOS/macOS test tasks are skipped on Linux; Apple klibs still cross-compile (`kotlin.native.enableKlibsCrossCompilation=true`), but frameworks only link on a Mac.
-- CI is GitHub Actions (`.github/workflows`): `dev.yml` runs `build` + `check` on `master`; `release.yml` also publishes to Maven Central from the `release` branch.
+- CI is GitHub Actions (`.github/workflows`): `dev.yml` runs `build` + `check` + `ktlintCheck` on `master`; `release.yml` also publishes to Maven Central from the `release` branch.
 
 ## Project Structure
 
@@ -86,5 +90,5 @@ Frameworks: `kotlin.test`, AssertK, kotlinx-coroutines-test.
 - 4-space indentation, standard Kotlin naming; public API gets KDoc.
 - `commonMain` must compile for all targets: no `java.*` / `android.*` APIs.
 - Record user-facing changes in `CHANGELOG.md` under `[Unreleased]` ([Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format), and update `README.md` features when adding a new capability.
-- Run `detekt`, `allTests`, and `checkKotlinAbi` before committing (or just `check`).
+- Run `detekt`, `ktlintCheck`, `allTests`, and `checkKotlinAbi` before committing (or just `checkAll`).
 - Commit messages: short, with multiple changes separated by ` / ` (e.g. `10.2.1 / Room 3.0.3 / Gradle 9.8.0`).

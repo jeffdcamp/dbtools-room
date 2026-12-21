@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Build: added ktlint (ktlint-gradle 15.0.1, ktlint 2.0.0) with the shared `.editorconfig`, which ktlint tasks download
+  from the CDN to the project root (`downloadEditorConfig`; git ignored). `ktlintCheck` is part of `checkAll` and runs on CI. Existing
+  code was reformatted with `ktlintFormat` (trailing commas removed, imports sorted, spacing); no change in behavior or
+  public API.
+- Kotlin 2.5.0
+- Updated Gradle to 9.9.4
+- Updated AGP to 9.5.3
+- Updated kotlinx-serialization to 1.13.0
+- Updated kotlinx-io to 0.9.3
+- Updated kermit to 2.2.1
+
 ## [11.0.0] - 2026-10-08
 
 ### Added
