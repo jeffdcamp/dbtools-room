@@ -215,7 +215,7 @@ public final class org/dbtools/room/ext/SQLiteConnectionExtKt {
 	public static final fun rollbackTransaction (Landroidx/sqlite/SQLiteConnection;)V
 	public static final fun rowCount (Landroidx/sqlite/SQLiteConnection;Ljava/lang/String;Ljava/lang/String;)J
 	public static synthetic fun rowCount$default (Landroidx/sqlite/SQLiteConnection;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)J
-	public static final fun runInTransaction (Landroidx/sqlite/SQLiteConnection;Lkotlin/jvm/functions/Function0;)Z
+	public static final fun runInTransaction (Landroidx/sqlite/SQLiteConnection;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
 	public static final fun setDatabaseVersion (Landroidx/sqlite/SQLiteConnection;I)V
 	public static final fun tableExists (Landroidx/sqlite/SQLiteConnection;Ljava/lang/String;Ljava/lang/String;)Z
 	public static synthetic fun tableExists$default (Landroidx/sqlite/SQLiteConnection;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Z

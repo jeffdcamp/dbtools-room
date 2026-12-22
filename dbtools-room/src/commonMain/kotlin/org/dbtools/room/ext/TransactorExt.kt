@@ -7,6 +7,7 @@ import androidx.room3.executeSQL
 import androidx.room3.immediateTransaction
 import androidx.sqlite.SQLiteStatement
 import co.touchlab.kermit.Logger
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.TimeSource.Monotonic.markNow
 import okio.FileSystem
 import okio.Path
@@ -308,25 +309,29 @@ suspend fun Transactor.recreateAllViews(views: List<DatabaseViewQuery>) {
  * Apply many SQL statements from a file. File must contain SQL statements separated by ;
  * All statements are executed in a single transaction
  *
+ * If any statement fails, the whole file is rolled back and the database is left unchanged.
+ *
  * @param fileSystem FileSystem containing statements
  * @param sqlPath File path within fileSystem containing statements
  *
- * @return true If all SQL statements successfully were applied
+ * @return success if all SQL statements were applied. Otherwise a failure holding the cause: an okio.FileNotFoundException if
+ * [sqlPath] does not exist, or the SQLiteException (or other exception) from the statement that failed.
+ * Coroutine cancellation is not caught: a CancellationException is rethrown.
  */
-suspend fun Transactor.applySqlFile(fileSystem: FileSystem, sqlPath: Path): Boolean {
+suspend fun Transactor.applySqlFile(fileSystem: FileSystem, sqlPath: Path): Result<Unit> {
     if (!fileSystem.exists(sqlPath)) {
-        // Can't apply if there is no file
-        Logger.e { "Failed to apply sql file. File: [$sqlPath] does NOT exist" }
-        return false
+        return sqlFileNotFound(sqlPath)
     }
 
-    immediateTransaction {
-        fileSystem.parseAndExecuteSqlStatements(sqlPath) { statement ->
-            this@applySqlFile.executeSQL(statement)
+    return runCatching {
+        immediateTransaction {
+            fileSystem.parseAndExecuteSqlStatements(sqlPath) { statement ->
+                this@applySqlFile.executeSQL(statement)
+            }
         }
+    }.onFailure { e ->
+        if (e is CancellationException) throw e
     }
-
-    return true
 }
 
 /**

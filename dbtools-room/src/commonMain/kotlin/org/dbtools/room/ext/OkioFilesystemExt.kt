@@ -2,6 +2,7 @@
 
 package org.dbtools.room.ext
 
+import okio.FileNotFoundException
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
@@ -82,3 +83,7 @@ suspend fun FileSystem.parseAndExecuteSqlStatements(path: Path, execSQL: suspend
         }
     }
 }
+
+/** The failure applySqlFile() returns when [sqlPath] does not exist. */
+internal fun sqlFileNotFound(sqlPath: Path): Result<Unit> =
+    Result.failure(FileNotFoundException("Failed to apply sql file. File: [$sqlPath] does NOT exist"))

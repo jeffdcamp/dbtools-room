@@ -214,12 +214,16 @@ suspend fun RoomDatabase.recreateAllViews(views: List<DatabaseViewQuery>) {
  * Apply many SQL statements from a file. File must contain SQL statements separated by ;
  * All statements are executed in a single transaction
  *
+ * If any statement fails, the whole file is rolled back and the database is left unchanged.
+ *
  * @param fileSystem FileSystem containing statements
  * @param sqlPath File path within fileSystem containing statements
  *
- * @return true If all SQL statements successfully were applied
+ * @return success if all SQL statements were applied. Otherwise a failure holding the cause: an okio.FileNotFoundException if
+ * [sqlPath] does not exist, or the SQLiteException (or other exception) from the statement that failed.
+ * Coroutine cancellation is not caught: a CancellationException is rethrown.
  */
-suspend fun RoomDatabase.applySqlFile(fileSystem: FileSystem, sqlPath: Path): Boolean {
+suspend fun RoomDatabase.applySqlFile(fileSystem: FileSystem, sqlPath: Path): Result<Unit> {
     return useWriterConnection { it.applySqlFile(fileSystem, sqlPath) }
 }
 

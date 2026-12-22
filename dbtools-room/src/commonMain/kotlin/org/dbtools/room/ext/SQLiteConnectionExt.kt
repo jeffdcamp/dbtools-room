@@ -7,6 +7,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteStatement
 import androidx.sqlite.execSQL
 import co.touchlab.kermit.Logger
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.TimeSource.Monotonic.markNow
 import okio.FileSystem
 import okio.Path
@@ -320,16 +321,18 @@ fun SQLiteConnection.recreateAllViews(views: List<DatabaseViewQuery>) {
  * Apply many SQL statements from a file. File must contain SQL statements separated by ;
  * All statements are executed in a single transaction
  *
+ * If any statement fails, the whole file is rolled back and the database is left unchanged.
+ *
  * @param fileSystem FileSystem containing statements
  * @param sqlPath File path within fileSystem containing statements
  *
- * @return true If all SQL statements successfully were applied
+ * @return success if all SQL statements were applied. Otherwise a failure holding the cause: an okio.FileNotFoundException if
+ * [sqlPath] does not exist, or the SQLiteException (or other exception) from the statement that failed.
+ * Coroutine cancellation is not caught: a CancellationException is rethrown.
  */
-suspend fun SQLiteConnection.applySqlFile(fileSystem: FileSystem, sqlPath: Path): Boolean {
+suspend fun SQLiteConnection.applySqlFile(fileSystem: FileSystem, sqlPath: Path): Result<Unit> {
     if (!fileSystem.exists(sqlPath)) {
-        // Can't apply if there is no file
-        Logger.e { "Failed to apply sql file. File: [$sqlPath] does NOT exist" }
-        return false
+        return sqlFileNotFound(sqlPath)
     }
 
     return runInTransaction {
@@ -447,19 +450,22 @@ fun SQLiteConnection.isIntegrityOk(): Boolean {
 }
 
 /**
- * Executes the specified block in a database transaction. The transaction will be
- * marked as successful unless an exception is thrown in the block.
+ * Executes the specified block in a database transaction. The transaction is committed unless an exception is thrown in
+ * the block, in which case it is rolled back.
+ *
+ * @return success holding the value [block] returned, or a failure holding the exception that caused the rollback.
+ * Coroutine cancellation is not caught: a CancellationException is rethrown after the rollback.
  */
-inline fun SQLiteConnection.runInTransaction(block: () -> Unit): Boolean {
+inline fun <T> SQLiteConnection.runInTransaction(block: () -> T): Result<T> {
     beginTransaction()
     return runCatching {
-        block()
+        val value = block()
         endTransaction()
-        true
-    }.getOrElse { e ->
-        Logger.i(e) { "Failed to execute transaction.  Message: ${e.message}" }
+        value
+    }.onFailure { e ->
         rollbackTransaction()
-        false
+        if (e is CancellationException) throw e
+        Logger.w(e) { "Failed to execute transaction.  Message: ${e.message}" }
     }
 }
 
@@ -480,7 +486,7 @@ inline fun SQLiteConnection.runInTransaction(block: () -> Unit): Boolean {
  *
  * @param expectedVersion SQLite Database version (PRAGMA user_version)
  * @param expectedIdentityHash Hash that is expected.  If the expectedIdentityHash does not match the existing identity hash (currently in the room_master_table), then just delete the table
- * @return true if the identity hash was changed
+ * @return true if the identity hash was changed. False if it already matched, or if writing it failed (the change is rolled back and logged)
  */
 fun SQLiteConnection.checkAndFixRoomIdentityHash(expectedVersion: Int, expectedIdentityHash: String): Boolean {
     if (expectedIdentityHash.isBlank()) {
@@ -502,12 +508,10 @@ fun SQLiteConnection.checkAndFixRoomIdentityHash(expectedVersion: Int, expectedI
 
     Logger.i { "checkAndFixRoomIdentityHash -- updating expectedIdentityHash from [$actualDatabaseVersion] to [$expectedIdentityHash]" }
     // set database version at for Room (room_master_table)
-    runInTransaction {
+    return runInTransaction {
         execSQL("CREATE TABLE IF NOT EXISTS ${Room.MASTER_TABLE_NAME} (id INTEGER PRIMARY KEY,identity_hash TEXT)")
         execSQL("INSERT OR REPLACE INTO ${Room.MASTER_TABLE_NAME} (id,identity_hash) VALUES(42, '$expectedIdentityHash')")
-    }
-
-    return true
+    }.isSuccess
 }
 
 /**

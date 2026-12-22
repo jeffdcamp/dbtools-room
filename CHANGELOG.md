@@ -7,7 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [12.0.0] - 2026-12-21
+
+Major version: `applySqlFile()` and `runInTransaction()` changed their return types (see Changed).
+
 ### Changed
+- **Breaking:** `applySqlFile()` (on `SQLiteConnection`, `Transactor`, and `RoomDatabase`) now returns `Result<Unit>` instead of
+  `Boolean`. A failure holds the cause: `okio.FileNotFoundException` if the file does not exist, or the `SQLiteException`
+  (or other exception) from the statement that failed. As before, all statements run in one transaction that is rolled back on
+  failure. A `CancellationException` is rethrown, not returned. Callers that did `if (!applySqlFile(...))` no longer compile;
+  use `applySqlFile(...).onFailure { e -> ... }` (or `isFailure`).
+- **Breaking:** `SQLiteConnection.runInTransaction()` is now generic and returns `Result<T>` instead of `Boolean`: success holds
+  the value the block returned, a failure holds the exception that caused the rollback. A `CancellationException` is rethrown
+  (after the rollback), not returned. Callers that ignored the result still compile but must be rebuilt; callers that checked
+  the `Boolean` use `isSuccess` / `onFailure { e -> ... }`. A failed transaction is now logged at warning level instead of info.
 - Build: added ktlint (ktlint-gradle 15.0.1, ktlint 2.0.0) with the shared `.editorconfig`, which ktlint tasks download
   from the CDN to the project root (`downloadEditorConfig`; git ignored). `ktlintCheck` is part of `checkAll` and runs on CI. Existing
   code was reformatted with `ktlintFormat` (trailing commas removed, imports sorted, spacing); no change in behavior or
@@ -28,6 +41,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     (warnings).
   - `TimeZone.toString()` no longer returns only the id; use `TimeZone.id` when storing or sending a time zone.
   - See the [kotlinx-datetime 0.9.0 release notes](https://github.com/Kotlin/kotlinx-datetime/releases/tag/v0.9.0).
+
+### Fixed
+- `Transactor.applySqlFile()` and `RoomDatabase.applySqlFile()` threw when a statement failed (for example
+  `duplicate column name`), even though they returned `Boolean`, so callers that checked for `false` crashed instead of
+  handling the failure. `SQLiteConnection.applySqlFile()` returned `false` for the same failure and logged the cause only at
+  info level. All three now return the failure the same way (see Changed).
+- `SQLiteConnection.checkAndFixRoomIdentityHash()` (and the `SQLiteDriver` form) returned `true` ("hash changed") even when
+  writing the new identity hash failed and was rolled back. It now returns `false` in that case.
 
 ## [11.0.0] - 2026-10-08
 

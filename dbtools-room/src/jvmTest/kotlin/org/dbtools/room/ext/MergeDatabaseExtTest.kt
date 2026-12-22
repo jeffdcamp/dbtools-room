@@ -10,6 +10,7 @@ import assertk.assertions.hasMessage
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isNotNull
 import assertk.assertions.isTrue
 import java.io.File
 import kotlin.test.AfterTest
@@ -97,13 +98,25 @@ class MergeDatabaseExtTest {
 
     @Test
     fun `runInTransaction rolls back when the block throws`() {
-        val committed = connection.runInTransaction {
+        val result = connection.runInTransaction {
             connection.execSQL("INSERT INTO item (id, title) VALUES (9, 'Rolled back')")
             error("boom")
         }
 
-        assertThat(committed).isFalse()
+        assertThat(result.exceptionOrNull()).isNotNull().hasMessage("boom")
         assertThat(connection.rowCount("item")).isEqualTo(2L)
+    }
+
+    @Test
+    fun `runInTransaction commits and returns the value of the block`() {
+        val result = connection.runInTransaction {
+            connection.execSQL("INSERT INTO item (id, title) VALUES (9, 'Committed')")
+            connection.rowCount("item")
+        }
+
+        assertThat(result.getOrNull()).isEqualTo(3L)
+        assertThat(connection.inTransaction()).isFalse()
+        assertThat(connection.rowCount("item")).isEqualTo(3L)
     }
 
     private fun titles(): List<String> = connection.prepare("SELECT title FROM item ORDER BY id").use { statement ->

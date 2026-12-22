@@ -9,7 +9,7 @@ DBTools Room is a KMP library that makes it even easier to work with Google Room
 
 ```kotlin
 commonMain.dependencies {
-    implementation("org.dbtools:dbtools-room:11.0.0")
+    implementation("org.dbtools:dbtools-room:12.0.0")
 }
 ```
 
